@@ -1,0 +1,36 @@
+name: kousuan_defense
+description: "口算保卫战 —— 儿童口算 × 植物大战僵尸式塔防（Flame）。"
+publish_to: 'none'
+version: 0.19.0+50
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flame: ">=1.20.0 <1.21.0"
+  # 音效/背景音乐：素材由代码合成（assets/audio/*.wav），无网络下载
+  audioplayers: ">=6.0.0 <6.5.0"
+  # 阶段 2：金币 / 植物布局本地存档（完全离线）
+  shared_preferences: ">=2.2.0 <3.0.0"
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  # 画面全部用 Canvas / Emoji 绘制；音频是脚本合成的 WAV，随包内置，
+  # 依然保证离线可运行、无外部图片与网络依赖。
+  assets:
+    - assets/audio/
+    # v0.19.0：PvZ 原版美术素材（仅本地原型验证用途，EA/PopCap 版权资产）
+    - assets/images/bg/lawn_day.jpg
+    - assets/images/bg/lawn_night.jpg
+    - assets/images/bullet/ProjectilePea.png
+    - assets/images/bullet/ProjectileSnowPea.png
+    - assets/images/bullet/ProjectileCactus.png
+    - assets/images/bullet/Projectile_star.png
