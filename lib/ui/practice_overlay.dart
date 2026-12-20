@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/strings.dart';
 import '../audio/haptic.dart';
 import '../math/question_generator.dart';
 import 'theme.dart';
@@ -84,7 +85,7 @@ class _PracticeOverlayState extends State<PracticeOverlay> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '再练一练 · 第 ${_index + 1} / ${widget.questions.length} 题',
+                L10n.I.t('再练一练 · 第 ${_index + 1} / ${widget.questions.length} 题', 'Practice · ${_index + 1} / ${widget.questions.length}'),
                 style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
@@ -101,9 +102,9 @@ class _PracticeOverlayState extends State<PracticeOverlay> {
               AnimatedOpacity(
                 duration: const Duration(milliseconds: 200),
                 opacity: _answeredWrongThisRound ? 1 : 0,
-                child: const Text(
-                  '再想一想哦～',
-                  style: TextStyle(
+                child: Text(
+                  L10n.I.t('再想一想哦～', 'Think again～'),
+                  style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: Color(0xFFE08B5A)),

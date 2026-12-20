@@ -3,7 +3,9 @@ import 'package:flutter/services.dart'; // 需求 5：家长页切竖屏
 
 import '../audio/audio_manager.dart';
 import '../audio/haptic.dart';
-import '../math/question_generator.dart'; // 阶段 6：题库解析
+import '../math/question_generator.dart';
+import '../l10n/strings.dart';
+import '../l10n/lang_store.dart'; // 阶段 6：题库解析
 import 'theme.dart'; // BigButton（v0.17.2 统一导入按钮）
 import '../data/save.dart';
 import '../data/level.dart'; // v0.17.3：LevelCatalog.totalLevels（关卡调试）
@@ -44,7 +46,7 @@ class _ParentGateButtonState extends State<ParentGateButton> {
       child: Column(
         children: [
           Text(
-            '按住 3 秒进入家长设置',
+            L10n.I.t('按住 3 秒进入家长设置', 'Hold 3s to open Parent Settings'),
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -143,23 +145,23 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
   void _importBank(String raw) {
     final parsed = QuestionGenerator.parseBankForImport(raw);
     if (parsed == null) {
-      _snack('格式不对哦：单选 {"stem":"..","options":[..],"answer":索引}；'
-          '多选用 "answers":[索引,..]，文件头带 "subject":"english" 等字段。'
-          '可先点「复制导入模板」');
+      _snack('${L10n.I.t('格式不对哦：', 'Wrong format: ')}单选 {"stem":"..","options":[..],"answer":索引}；'
+          '${L10n.I.t('多选用 "answers":[索引,..]，文件头带 "subject":"english" 等字段。', 'Multi-choice uses "answers":[idx,..], header "subject":"english" etc.')}'
+          '${L10n.I.t('可先点「复制导入模板」', 'You can tap Copy Template first')}');
       return;
     }
     final subject = parsed.subject;
     final (ok, added, total) =
         SaveStore.instance.mergeBankJson(subject, raw);
     if (!ok) {
-      _snack('导入失败：题目条目没能解析出来');
+      _snack(L10n.I.t('导入失败：题目条目没能解析出来', 'Import failed: could not parse questions'));
       return;
     }
     _save();
-    final effective = total >= 3 ? '' : '（该科累计 $total 题，满 3 题生效）';
+    final effective = total >= 3 ? '' : L10n.I.t('（该科累计 $total 题，满 3 题生效）', '($total questions total, needs 3 to take effect)');
     _snack(added == 0
-        ? '${subject.label}题库没有新增（题目已存在），共 $total 题'
-        : '✅ 并入${subject.label}题库 $added 题，累计 $total 题$effective');
+        ? L10n.I.t('${subject.localizedLabel}题库没有新增（题目已存在），共 $total 题', 'No new ${subject.localizedLabel} questions (already exist), $total total')
+        : L10n.I.t('✅ 并入${subject.localizedLabel}题库 $added 题，累计 $total 题$effective', '✅ Added $added to ${subject.localizedLabel} bank, $total total$effective'));
     setState(() {});
   }
 
@@ -167,11 +169,11 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
   Future<void> _exportBank(Subject subject) async {
     final raw = SaveStore.instance.bankJsonOf(subject);
     if (raw.isEmpty) {
-      _snack('${subject.label}还没有导入题库');
+      _snack(L10n.I.t('${subject.localizedLabel}还没有导入题库', 'No ${subject.localizedLabel} bank imported yet'));
       return;
     }
     await Clipboard.setData(ClipboardData(text: raw));
-    _snack('✅ ${subject.label}题库已复制到剪贴板，可粘贴保存为 JSON 文件');
+    _snack(L10n.I.t('✅ ${subject.localizedLabel}题库已复制到剪贴板，可粘贴保存为 JSON 文件', '✅ ${subject.localizedLabel} bank copied to clipboard, paste to save as JSON'));
   }
 
   /// v0.17：删除某科题库
@@ -179,17 +181,17 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('删除${subject.label}题库？'),
-        content: const Text('删除后出题回到内置题，无法恢复。'),
+        title: Text(L10n.I.t('删除${subject.localizedLabel}题库？', 'Delete ${subject.localizedLabel} bank?')),
+        content: Text(L10n.I.t('删除后出题回到内置题，无法恢复。', 'Questions revert to built-in after deletion. Cannot undo.')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('先不删'),
+            child: Text(L10n.I.t('先不删', 'Cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('确定删除'),
+            child: Text(L10n.I.t('确定删除', 'Delete')),
           ),
         ],
       ),
@@ -197,7 +199,7 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
     if (ok != true) return;
     setState(() => SaveStore.instance.setBankJson(subject, ''));
     _save();
-    _snack('已删除${subject.label}题库');
+    _snack(L10n.I.t('已删除${subject.localizedLabel}题库', '${subject.localizedLabel} bank deleted'));
   }
 
   /// v0.17.1：复制导入模板到剪贴板（对齐示例题库.zip 的 wb-quiz-bank v1.0 格式）
@@ -233,7 +235,7 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
           '"options":["河","海","山","沙"],"answers":[0,1,3]}]}',
     };
     await Clipboard.setData(ClipboardData(text: tpl[subject]!));
-    _snack('✅ ${subject.label}模板已复制（wb-quiz-bank 格式），粘贴到输入框修改后导入');
+    _snack(L10n.I.t('✅ ${subject.localizedLabel}模板已复制（wb-quiz-bank 格式），粘贴到输入框修改后导入', '✅ ${subject.localizedLabel} template copied (wb-quiz-bank format), paste to edit and import'));
   }
 
   void _snack(String msg) {
@@ -265,9 +267,9 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '勾选的学科会混在一起出题（都不勾 = 只出口算内置题）',
-            style: TextStyle(fontSize: 13, color: Color(0xFF8A8578)),
+          Text(
+            L10n.I.t('勾选的学科会混在一起出题（都不勾 = 只出口算内置题）', 'Selected subjects are mixed (none selected = built-in arithmetic only)'),
+            style: const TextStyle(fontSize: 13, color: Color(0xFF8A8578)),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -275,7 +277,7 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
             children: [
               for (final subject in Subject.values)
                 FilterChip(
-                  label: Text(subject.label,
+                  label: Text(subject.localizedLabel,
                       style: const TextStyle(
                           fontSize: 16, fontWeight: FontWeight.w700)),
                   selected: s.practiceSubjects.contains(subject),
@@ -302,73 +304,94 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F1E8),
       appBar: AppBar(
-        title: const Text('家长设置',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+        title: Text(L10n.I.t('家长设置', 'Parent Settings'),
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
         backgroundColor: Colors.white,
         foregroundColor: const Color(0xFF3E4A3D),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _section('难度系数'),
+          _section(L10n.I.t('难度系数', 'Difficulty')),
           _difficultyCard(s),
-          _section('题目类型'),
-          _switchTile('加减法', s.allowAddSub, (v) {
+          _section(L10n.I.t('题目类型', 'Question Types')),
+          _switchTile(L10n.I.t('加减法', 'Add / Subtract'), s.allowAddSub, (v) {
             s.allowAddSub = v;
             _save();
           }),
-          _switchTile('乘法', s.allowMul, (v) {
+          _switchTile(L10n.I.t('乘法', 'Multiplication'), s.allowMul, (v) {
             s.allowMul = v;
             _save();
           }),
-          _switchTile('混合运算', s.allowMixed, (v) {
+          _switchTile(L10n.I.t('混合运算', 'Mixed'), s.allowMixed, (v) {
             s.allowMixed = v;
             _save();
           }),
-          _section('答题'),
-          _switchTile('答题限时（30 秒/题，超时算答错不扣心）', s.timerEnabled, (v) {
+          _section(L10n.I.t('答题', 'Answering')),
+          _switchTile(L10n.I.t('答题限时（30 秒/题，超时算答错不扣心）', 'Answer timer (30s/question, timeout = wrong, no heart lost)'), s.timerEnabled, (v) {
             s.timerEnabled = v;
             _save();
           }),
           _levelTimeCard(s),
-          _section('声音与震动'),
+          _section(L10n.I.t('声音与震动', 'Sound & Vibration')),
           // 阶段 6：静音开关（BGM + 音效一起关；震动独立，不受影响）
-          _switchTile('静音（背景音乐与音效都关）', s.muted, (v) {
+          _switchTile(L10n.I.t('静音（背景音乐与音效都关）', 'Mute (music and SFX off)'), s.muted, (v) {
             s.muted = v;
             AudioManager.instance.setMuted(v);
             _save();
           }),
           _volumeCard(s),
-          _switchTile('震动', s.hapticsOn, (v) {
+          _switchTile(L10n.I.t('震动', 'Vibration'), s.hapticsOn, (v) {
             s.hapticsOn = v;
             Haptics.enabled = v;
             _save();
           }),
-          _section('练习学科（可多选混合出题）'),
+          _section(L10n.I.t('练习学科（可多选混合出题）', 'Practice Subjects (multi-select to mix)')),
           _subjectSelector(s),
-          _section('题库管理（统一导入自动分科 · 叠加不覆盖 · 各科可导出/删除）'),
+          _section(L10n.I.t('题库管理（统一导入自动分科 · 叠加不覆盖 · 各科可导出/删除）', 'Question Banks (auto-sort · add not overwrite · export/delete each)')),
           _bankCard(),
-          _section('关卡调试（试练任意关，不影响进度）'),
+          _section(L10n.I.t('关卡调试（试练任意关，不影响进度）', 'Level Debug (practice any level, no progress effect)')),
           _debugCard(),
-          _section('其他'),
+          _section(L10n.I.t('其他', 'Other')),
+          ListTile(
+            tileColor: const Color(0xFFEAF4E4),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12)),
+            leading: const Icon(Icons.language, color: AppColors.grassDeep),
+            title: Text(L10n.I.t('界面语言', 'Language'),
+                style: const TextStyle(
+                    fontSize: 18, fontWeight: FontWeight.w700)),
+            subtitle: Text(L10n.I.t('简体中文 / English', '简体中文 / English'),
+                style: const TextStyle(fontSize: 14)),
+            trailing: Text(L10n.I.isZh ? '中文' : 'English',
+                style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.grassDeep)),
+            onTap: () {
+              final next = L10n.I.isZh ? AppLang.en : AppLang.zh;
+              L10n.I.setLang(next);
+              LangStore.save(next);
+            },
+          ),
           ListTile(
             tileColor: const Color(0xFFFFE9E0),
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12)),
-            title: const Text('重置进度',
-                style: TextStyle(
+            title: Text(L10n.I.t('重置进度', 'Reset Progress'),
+                style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFFB4532B))),
-            subtitle: const Text('清空关卡、金币与错题本',
-                style: TextStyle(fontSize: 14)),
+            subtitle: Text(L10n.I.t('清空关卡、金币与错题本', 'Clear levels, coins and wrong-answer book'),
+                style: const TextStyle(fontSize: 14)),
             trailing: const Icon(Icons.restart_alt),
             onTap: () => _confirmReset(context),
           ),
           const SizedBox(height: 24),
           Center(
             child: Text(
-              '已设置项会自动保存 · 累计答对 ${s.totalCorrect} 题',
+              L10n.I.t('已设置项会自动保存 · 累计答对 ${s.totalCorrect} 题', 'Settings auto-save · ${s.totalCorrect} correct answers total'),
               style: const TextStyle(fontSize: 14, color: Color(0xFF8A8578)),
             ),
           ),
@@ -395,12 +418,12 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
       ),
       child: Column(
         children: [
-          _volumeRow('背景音乐', s.bgmVolume, (v) {
+          _volumeRow(L10n.I.t('背景音乐', 'Background Music'), s.bgmVolume, (v) {
             s.bgmVolume = v;
             AudioManager.instance.setBgmVolume(v); // 拖动过程中实时生效
             _save();
           }),
-          _volumeRow('音效', s.sfxVolume, (v) {
+          _volumeRow(L10n.I.t('音效', 'Sound Effects'), s.sfxVolume, (v) {
             s.sfxVolume = v;
             AudioManager.instance.setSfxVolume(v);
             _save();
@@ -461,7 +484,7 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
       child: Column(
         children: [
           _sliderRow(
-            label: '僵尸数量',
+            label: L10n.I.t('僵尸数量', 'Zombie Count'),
             value: s.plantCountMul,
             min: 0.5,
             max: 2.0,
@@ -472,7 +495,7 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
             },
           ),
           _sliderRow(
-            label: '僵尸血量',
+            label: L10n.I.t('僵尸血量', 'Zombie HP'),
             value: s.zombieHpMul,
             min: 0.5,
             max: 3.0,
@@ -483,7 +506,7 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
             },
           ),
           _sliderRow(
-            label: '移动速度',
+            label: L10n.I.t('移动速度', 'Move Speed'),
             value: s.zombieSpeedMul,
             min: 0.5,
             max: 1.8,
@@ -495,10 +518,10 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
           ),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  '1.0 = 原始难度；数值改动立即生效，不用重开。',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF8A8578)),
+                  L10n.I.t('1.0 = 原始难度；数值改动立即生效，不用重开。', '1.0 = original difficulty; changes apply instantly, no restart.'),
+                  style: const TextStyle(fontSize: 13, color: Color(0xFF8A8578)),
                 ),
               ),
               TextButton(
@@ -510,7 +533,7 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
                   });
                   _save();
                 },
-                child: const Text('恢复默认'),
+                child: Text(L10n.I.t('恢复默认', 'Restore Defaults')),
               ),
             ],
           ),
@@ -589,7 +612,7 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
           SizedBox(
             width: double.infinity,
             child: BigButton(
-              label: '导入题库（自动分科，叠加不覆盖）',
+              label: L10n.I.t('导入题库（自动分科，叠加不覆盖）', 'Import Bank (auto-sort, add not overwrite)'),
               fontSize: 18,
               minSize: 48,
               onPressed: _showImportDialog,
@@ -623,15 +646,15 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
               children: [
                 Text(
                   imported
-                      ? '${subject.label}：已导入 ${bank.length} 题'
-                      : '${subject.label}：未导入',
+                      ? L10n.I.t('${subject.localizedLabel}：已导入 ${bank.length} 题', '${subject.localizedLabel}: ${bank.length} imported')
+                      : L10n.I.t('${subject.localizedLabel}：未导入', '${subject.localizedLabel}: not imported'),
                   style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.w700),
                 ),
                 const Spacer(),
                 TextButton(
                   onPressed: imported ? () => _exportBank(subject) : null,
-                  child: const Text('导出'),
+                  child: Text(L10n.I.t('导出', 'Export')),
                 ),
               ],
             ),
@@ -639,15 +662,15 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
               children: [
                 TextButton(
                   onPressed: () => _copyTemplate(subject),
-                  child: const Text('复制导入模板',
-                      style: TextStyle(fontSize: 13)),
+                  child: Text(L10n.I.t('复制导入模板', 'Copy Template'),
+                      style: const TextStyle(fontSize: 13)),
                 ),
                 const Spacer(),
                 if (imported)
                   TextButton(
                     onPressed: () => _deleteBank(subject),
-                    child: const Text('删除',
-                        style: TextStyle(color: Color(0xFFB4532B))),
+                    child: Text(L10n.I.t('删除', 'Delete'),
+                        style: const TextStyle(color: Color(0xFFB4532B))),
                   ),
               ],
             ),
@@ -664,7 +687,7 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('导入题库（按 subject 自动分科）'),
+        title: Text(L10n.I.t('导入题库（按 subject 自动分科）', 'Import Bank (auto-sort by subject)')),
         content: SizedBox(
           width: 420,
           child: TextField(
@@ -687,11 +710,11 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('取消'),
+            child: Text(L10n.I.t('取消', 'Cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('导入'),
+            child: Text(L10n.I.t('导入', 'Import')),
           ),
         ],
       ),
@@ -708,7 +731,7 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
   /// 时间到没清完僵尸 = 本关失败，可原地重试。
   Widget _levelTimeCard(SaveStore s) {
     const options = [0, 3, 5, 8, 10];
-    String label(int m) => m == 0 ? '不限时' : '$m 分钟';
+    String label(int m) => m == 0 ? L10n.I.t('不限时', 'No limit') : L10n.I.t('$m 分钟', '$m min');
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -727,8 +750,8 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '关卡时长（第 1 关基础值，后续每关 +4%）：当前 ${label(s.levelTimeLimitMinutes)}'
-            '（时间到没清完僵尸 = 本关失败，可原地重试）',
+            L10n.I.t('关卡时长（第 1 关基础值，后续每关 +4%）：当前 ${label(s.levelTimeLimitMinutes)}', 'Level duration (base L1, +4% each level): now ${label(s.levelTimeLimitMinutes)}')
+            + L10n.I.t('（时间到没清完僵尸 = 本关失败，可原地重试）', '(Time out with zombies left = level failed, retry in place)'),
             style: const TextStyle(fontSize: 13, color: Color(0xFF8A8578)),
           ),
           const SizedBox(height: 8),
@@ -785,8 +808,8 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '当前进度：第 $saved 关 · 共 ${LevelCatalog.totalLevels} 关'
-            '${boss ? ' · 第 $_debugLevel 关是 BOSS 关' : ''}',
+            L10n.I.t('当前进度：第 $saved 关 · 共 ${LevelCatalog.totalLevels} 关', 'Progress: level $saved · ${LevelCatalog.totalLevels} levels total')
+            + (boss ? L10n.I.t(' · 第 $_debugLevel 关是 BOSS 关', ' · Level $_debugLevel is a BOSS level') : ''),
             style: const TextStyle(fontSize: 13, color: Color(0xFF8A8578)),
           ),
           Slider(
@@ -794,14 +817,14 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
             min: 1,
             max: LevelCatalog.totalLevels.toDouble(),
             divisions: LevelCatalog.totalLevels - 1,
-            label: '第 $_debugLevel 关',
+            label: L10n.I.t('第 $_debugLevel 关', 'Level $_debugLevel'),
             activeColor: const Color(0xFF5EC25A),
             onChanged: (v) => setState(() => _debugLevel = v.round()),
           ),
           SizedBox(
             width: double.infinity,
             child: BigButton(
-              label: '开始试练第 $_debugLevel 关（不影响进度）',
+              label: L10n.I.t('开始试练第 $_debugLevel 关（不影响进度）', 'Practice level $_debugLevel (no progress effect)'),
               fontSize: 18,
               minSize: 48,
               onPressed: () {
@@ -810,10 +833,10 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
               },
             ),
           ),
-          const Text(
-            '试练中顶栏下方有绿色横幅，点「退出试练」立刻回到原进度；'
-            '试练期间过关不会解锁下一关、金币与植物布局也不会保存。',
-            style: TextStyle(fontSize: 13, color: Color(0xFF8A8578)),
+          Text(
+            L10n.I.t('试练中顶栏下方有绿色横幅，点「退出试练」立刻回到原进度；', 'During practice a green banner shows; tap Exit Practice to return;')
+            + L10n.I.t('试练期间过关不会解锁下一关、金币与植物布局也不会保存。', 'Clearing a practice level unlocks nothing and saves no coins or layout.'),
+            style: const TextStyle(fontSize: 13, color: Color(0xFF8A8578)),
           ),
         ],
       ),
@@ -850,17 +873,17 @@ class _ParentSettingsPageState extends State<ParentSettingsPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('确定重置进度？'),
-        content: const Text('关卡、金币、错题本都会清空，无法恢复。'),
+        title: Text(L10n.I.t('确定重置进度？', 'Reset progress?')),
+        content: Text(L10n.I.t('关卡、金币、错题本都会清空，无法恢复。', 'Levels, coins and wrong-answer book will be cleared. Cannot undo.')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('先不重置'),
+            child: Text(L10n.I.t('先不重置', 'Cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('确定重置'),
+            child: Text(L10n.I.t('确定重置', 'Reset')),
           ),
         ],
       ),

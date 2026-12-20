@@ -10,6 +10,7 @@ import '../audio/sound.dart';
 import '../data/economy.dart';
 import '../data/level.dart'; // 阶段 6：按关卡判断是否 BOSS 关（选 BGM）
 import '../data/progress_store.dart';
+import '../l10n/strings.dart';
 import '../game/battle_game.dart';
 import '../data/save.dart'; // 阶段 6：植物解锁读存档
 import '../game/plant.dart';
@@ -364,15 +365,15 @@ class _GamePageState extends State<GamePage>
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('🎉 全部练对啦！'),
-        content: const Text('要把这些错题从错题本里清掉吗？'),
+        title: Text(L10n.I.t('🎉 全部练对啦！', '🎉 All correct!')),
+        content: Text(L10n.I.t('要把这些错题从错题本里清掉吗？', 'Remove these from your wrong-answer book?')),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(ctx).pop(); // 关弹窗
               setState(() => _practiceQs = null); // 保留：只关重练面板
             },
-            child: const Text('保留'),
+            child: Text(L10n.I.t('保留', 'Keep')),
           ),
           FilledButton(
             onPressed: () {
@@ -380,7 +381,7 @@ class _GamePageState extends State<GamePage>
               Navigator.of(ctx).pop();
               setState(() => _practiceQs = null);
             },
-            child: const Text('清出错题本'),
+            child: Text(L10n.I.t('清出错题本', 'Clear from book')),
           ),
         ],
       ),
@@ -448,9 +449,9 @@ class _GamePageState extends State<GamePage>
     if (reason != PlantFailReason.none) {
       // 冷却中 / 金币不够 / 战斗已结束：温和提示，不打断孩子
       final msg = switch (reason) {
-        PlantFailReason.cooling => '小铲子还在歇会儿，马上就能种啦～',
-        PlantFailReason.noCoins => '金币不够啦，先答对几道题吧～',
-        _ => '现在不能种哦',
+        PlantFailReason.cooling => L10n.I.t('小铲子还在歇会儿，马上就能种啦～', 'The shovel is resting, ready soon～'),
+        PlantFailReason.noCoins => L10n.I.t('金币不够啦，先答对几道题吧～', 'Not enough coins — answer a few correct!'),
+        _ => L10n.I.t('现在不能种哦', 'Can not plant now'),
       };
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
@@ -569,7 +570,7 @@ class _GamePageState extends State<GamePage>
                                 size: 16, color: Colors.white),
                             const SizedBox(width: 6),
                             Text(
-                              '试练模式 · 第${_game.level}关 · 不影响进度',
+                              L10n.I.t('试练模式 · 第${_game.level}关 · 不影响进度', 'Practice · Level ${_game.level} · No progress saved'),
                               style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
@@ -585,8 +586,8 @@ class _GamePageState extends State<GamePage>
                                   color: Colors.white24,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: const Text('退出试练',
-                                    style: TextStyle(
+                                child: Text(L10n.I.t('退出试练', 'Exit Practice'),
+                                    style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w900,
                                         color: Colors.white)),
@@ -775,21 +776,21 @@ class _PauseOverlay extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('⏸ 休息一下',
-                  style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900)),
+              Text(L10n.I.t('⏸ 休息一下', '⏸ Take a break'),
+                  style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900)),
               const SizedBox(height: 14),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   BigButton(
-                    label: '继续',
+                    label: L10n.I.t('继续', 'Resume'),
                     fontSize: 24,
                     minSize: 64,
                     onPressed: onResume,
                   ),
                   const SizedBox(width: 12),
                   BigButton(
-                    label: muted ? '打开音效' : '静音',
+                    label: muted ? L10n.I.t('打开音效', 'Turn on sound') : L10n.I.t('静音', 'Mute'),
                     fontSize: 22,
                     minSize: 64,
                     color: AppColors.creamDeep,
@@ -799,7 +800,7 @@ class _PauseOverlay extends StatelessWidget {
                   const SizedBox(width: 12),
                   // 阶段 4A：震动开关（状态持久化）
                   BigButton(
-                    label: hapticsOn ? '关震动' : '开震动',
+                    label: hapticsOn ? L10n.I.t('关震动', 'Vibration off') : L10n.I.t('开震动', 'Vibration on'),
                     fontSize: 22,
                     minSize: 64,
                     color: AppColors.creamDeep,
@@ -809,7 +810,7 @@ class _PauseOverlay extends StatelessWidget {
                   const SizedBox(width: 12),
                   // 优化 2：植物 / 僵尸图鉴（孩子随时可查，不占主界面）
                   BigButton(
-                    label: '📖 图鉴',
+                    label: L10n.I.t('📖 图鉴', '📖 Codex'),
                     fontSize: 22,
                     minSize: 64,
                     color: AppColors.creamDeep,
@@ -876,14 +877,14 @@ class _ResultOverlayState extends State<_ResultOverlay>
     final won = status == BattleStatus.won; // 阶段 5：widget 化改写
     // 失败分两种说法：心漏光了 / 心还在但有僵尸溜过去
     final title = won
-        ? '🎉 第 ${state.level} 关 过关啦！'
+        ? L10n.I.t('🎉 第 ${state.level} 关 过关啦！', '🎉 Level ${state.level} cleared!')
         : state.hearts <= 0
-            ? '😮 爱心用完了'
-            : '🧟 僵尸闯过去了';
+            ? L10n.I.t('😮 爱心用完了', '😮 Out of hearts')
+            : L10n.I.t('🧟 僵尸闯过去了', '🧟 Zombies got through');
     // 阶段 4B：无错题显示「全对」夸夸文案
     final tip = won
-        ? (state.levelWrongCount == 0 ? '太棒了，全对！防线守得稳稳的 ✨' : '防线守得稳稳的，错题再练一练吧！')
-        : '漏过去 ${state.leakedCount} 只僵尸，再来一次吧！';
+        ? (state.levelWrongCount == 0 ? L10n.I.t('太棒了，全对！防线守得稳稳的 ✨', 'Awesome, all correct! Defense held strong ✨') : L10n.I.t('防线守得稳稳的，错题再练一练吧！', 'Defense held — practice the wrong ones again!'))
+        : L10n.I.t('漏过去 ${state.leakedCount} 只僵尸，再来一次吧！', '${state.leakedCount} zombies got through — try again!');
     final coinGain = state.coins; // 结算页展示当前余额（阶段 2 金币全程保留）
 
     return Material(
@@ -931,14 +932,14 @@ class _ResultOverlayState extends State<_ResultOverlay>
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _stat('答对', '${state.correctCount} 题'),
+                    _stat(L10n.I.t('答对', 'Correct'), L10n.I.t('${state.correctCount} 题', '${state.correctCount} Q')),
                     const SizedBox(width: 18),
-                    _stat('正确率', '${state.correctRate}%'),
+                    _stat(L10n.I.t('正确率', 'Accuracy'), '${state.correctRate}%'),
                     const SizedBox(width: 18),
-                    _stat('金币', '🪙 $coinGain'),
+                    _stat(L10n.I.t('金币', 'Coins'), '🪙 $coinGain'),
                     const SizedBox(width: 18),
                     // 阶段 4B：本关错题数
-                    _stat('错题', '${state.levelWrongCount} 题'),
+                    _stat(L10n.I.t('错题', 'Wrong'), L10n.I.t('${state.levelWrongCount} 题', '${state.levelWrongCount} Q')),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -948,7 +949,7 @@ class _ResultOverlayState extends State<_ResultOverlay>
                     // 阶段 3：过关 → 下一关（最后一关显示通关）；失败 → 原地重试
                     BigButton(
                       label:
-                          won ? (isLastLevel ? '🏆 全部通关！' : '下一关 ▶') : '再试一次',
+                          won ? (isLastLevel ? L10n.I.t('🏆 全部通关！', '🏆 All levels cleared!') : L10n.I.t('下一关 ▶', 'Next level ▶')) : L10n.I.t('再试一次', 'Try again'),
                       fontSize: 24,
                       minSize: 60,
                       onPressed: won ? widget.onNext : widget.onRetry,
@@ -957,7 +958,7 @@ class _ResultOverlayState extends State<_ResultOverlay>
                     if (!won) ...[
                       const SizedBox(width: 12),
                       BigButton(
-                        label: '结束游戏',
+                        label: L10n.I.t('结束游戏', 'End game'),
                         fontSize: 22,
                         minSize: 60,
                         color: const Color(0xFFE9E4D6),
@@ -969,7 +970,7 @@ class _ResultOverlayState extends State<_ResultOverlay>
                     if (state.levelWrongCount > 0) ...[
                       const SizedBox(width: 12),
                       BigButton(
-                        label: '再练一练 📝',
+                        label: L10n.I.t('再练一练 📝', 'Practice again 📝'),
                         fontSize: 22,
                         minSize: 60,
                         color: AppColors.creamDeep,
@@ -1051,14 +1052,14 @@ class _PlantInspectOverlay extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        PlantInfo.name[plant.kind]!,
+                        PlantInfo.nameOf(plant.kind),
                         style: const TextStyle(
                             fontSize: 24, fontWeight: FontWeight.w900),
                       ),
                       Text(
                         noGain
-                            ? 'Lv${plant.level} · 不能升级'
-                            : (maxed ? '已满级 Lv3' : 'Lv${plant.level}'),
+                            ? L10n.I.t('Lv${plant.level} · 不能升级', 'Lv${plant.level} · Cannot upgrade')
+                            : (maxed ? L10n.I.t('已满级 Lv3', 'Max level Lv3') : 'Lv${plant.level}'),
                         style: const TextStyle(
                             fontSize: 16, color: Color(0xFF6B7A63)),
                       ),
@@ -1080,7 +1081,7 @@ class _PlantInspectOverlay extends StatelessWidget {
                   // 点完自动关面板；不能升级（满级 / 无成长）时才给关闭按钮。
                   if (!maxed && !noGain)
                     BigButton(
-                      label: '升级 🪙${plant.upgradeCost}',
+                      label: L10n.I.t('升级 🪙${plant.upgradeCost}', 'Upgrade 🪙${plant.upgradeCost}'),
                       fontSize: 20,
                       minSize: 56,
                       enabled: canUp,
@@ -1088,7 +1089,7 @@ class _PlantInspectOverlay extends StatelessWidget {
                     )
                   else
                     BigButton(
-                      label: noGain ? '知道啦' : '最厉害啦！',
+                      label: noGain ? L10n.I.t('知道啦', 'Got it') : L10n.I.t('最厉害啦！', 'The best!'),
                       fontSize: 20,
                       minSize: 56,
                       color: AppColors.creamDeep,
@@ -1099,18 +1100,18 @@ class _PlantInspectOverlay extends StatelessWidget {
               ),
               // 升级不变强的植物：不给升级按钮，一句话说明原因
               if (noGain)
-                const Padding(
-                  padding: EdgeInsets.only(top: 8),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
                   child: Text(
-                    '这株升级不会变强，金币留给别的植物吧',
-                    style: TextStyle(fontSize: 14, color: Color(0xFF8A8578)),
+                    L10n.I.t('这株升级不会变强，金币留给别的植物吧', 'Upgrading this one adds no power — save coins for others'),
+                    style: const TextStyle(fontSize: 14, color: Color(0xFF8A8578)),
                   ),
                 ),
               if (!noGain && !maxed && !canUp)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
                   child: Text(
-                    '金币还差 ${plant.upgradeCost - coins} 枚～',
+                    L10n.I.t('金币还差 ${plant.upgradeCost - coins} 枚～', '${plant.upgradeCost - coins} more coins needed～'),
                     style:
                         const TextStyle(fontSize: 15, color: Color(0xFF8A5A2B)),
                   ),
@@ -1123,7 +1124,7 @@ class _PlantInspectOverlay extends StatelessWidget {
                   icon: const Icon(Icons.delete_outline,
                       size: 20, color: Color(0xFFB4532B)),
                   label: Text(
-                    '移除（退 🪙${PlantInfo.costOf(plant.kind) ~/ 2}）',
+                    L10n.I.t('移除（退 🪙${PlantInfo.costOf(plant.kind) ~/ 2}）', 'Remove (refund 🪙${PlantInfo.costOf(plant.kind) ~/ 2})'),
                     style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,

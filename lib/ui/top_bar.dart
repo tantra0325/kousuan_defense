@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../l10n/strings.dart';
 import '../game/battle_game.dart';
 import '../game/combo.dart';
 import 'question_banner.dart';
@@ -89,7 +90,7 @@ class TopBar extends StatelessWidget {
                     height: height,
                     child: Center(
                       child: _IconChip(
-                          icon: '⏸', semanticLabel: '暂停', onTap: onPause),
+                          icon: '⏸', semanticLabel: L10n.I.t('暂停', 'Pause'), onTap: onPause),
                     ),
                   ),
                 ],
@@ -111,7 +112,7 @@ class TopBar extends StatelessWidget {
       children: [
         _IconChip(
           icon: muted ? '🔇' : '🔊',
-          semanticLabel: muted ? '打开音效' : '关闭音效',
+          semanticLabel: muted ? L10n.I.t('打开音效', 'Turn on sound') : L10n.I.t('关闭音效', 'Turn off sound'),
           onTap: onToggleMute,
         ),
         SizedBox(width: gap),
@@ -123,7 +124,7 @@ class TopBar extends StatelessWidget {
         SizedBox(width: gap),
         _Chip(
           icon: '🏆',
-          label: '第 ${s.level} 关',
+          label: L10n.I.t('第 ${s.level} 关', 'Level ${s.level}'),
           color: AppColors.creamDeep,
           fontSize: fs,
         ),
@@ -154,7 +155,7 @@ class TopBar extends StatelessWidget {
             child: _Chip(
               key: ValueKey(s.combo),
               icon: '⚡',
-              label: '连击 ×${s.combo}',
+              label: L10n.I.t('连击 ×${s.combo}', 'Combo ×${s.combo}'),
               fontSize: fs,
               color: ComboConfig.isHighlight(s.combo)
                   ? const Color(0xFFFFC93C)

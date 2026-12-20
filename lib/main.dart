@@ -3,7 +3,10 @@ import 'package:flutter/services.dart';
 
 import 'data/economy.dart';
 import 'data/progress_store.dart';
+import 'l10n/lang_store.dart';
+import 'l10n/strings.dart';
 import 'ui/game_page.dart';
+import 'ui/language_select_page.dart';
 import 'ui/theme.dart';
 
 /// 阶段 2：金币 / 植物布局存档在 APP 进程里只允许有一份，
@@ -29,13 +32,38 @@ Future<void> main() async {
     systemNavigationBarIconBrightness: Brightness.dark,
   ));
 
-  runApp(KousuanDefenseApp(economy: appEconomy));
+  // v0.20.0：读已保存的语言；没选过为 null（首次进入 → 语言选择页）
+  final savedLang = await LangStore.load();
+  if (savedLang != null) L10n.I.setLang(savedLang);
+
+  runApp(KousuanDefenseApp(
+    economy: appEconomy,
+    needLanguageSelect: savedLang == null,
+  ));
 }
 
-class KousuanDefenseApp extends StatelessWidget {
-  const KousuanDefenseApp({super.key, required this.economy});
+class KousuanDefenseApp extends StatefulWidget {
+  const KousuanDefenseApp({
+    super.key,
+    required this.economy,
+    this.needLanguageSelect = false,
+  });
 
   final EconomyStore economy;
+  final bool needLanguageSelect;
+
+  @override
+  State<KousuanDefenseApp> createState() => _KousuanDefenseAppState();
+}
+
+class _KousuanDefenseAppState extends State<KousuanDefenseApp> {
+  late bool _showLanguageSelect = widget.needLanguageSelect;
+
+  void _onLanguageSelected(AppLang lang) {
+    L10n.I.setLang(lang);
+    LangStore.save(lang);
+    setState(() => _showLanguageSelect = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,14 +71,22 @@ class KousuanDefenseApp extends StatelessWidget {
     return MediaQuery.withClampedTextScaling(
       minScaleFactor: 1.0,
       maxScaleFactor: 1.15,
-      child: MaterialApp(
-        title: '口算保卫战',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        home: GamePage(
-          store: InMemoryProgressStore(),
-          economy: economy,
-        ),
+      // 语言切换时整体重建，所有 Text(L10n.I.t(...)) 立即拿到新文案
+      child: ValueListenableBuilder<AppLang>(
+        valueListenable: L10n.I.notifier,
+        builder: (context, lang, _) {
+          return MaterialApp(
+            title: L10n.I.t('口算保卫战', 'Math Defense'),
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            home: _showLanguageSelect
+                ? LanguageSelectPage(onSelected: _onLanguageSelected)
+                : GamePage(
+                    store: InMemoryProgressStore(),
+                    economy: widget.economy,
+                  ),
+          );
+        },
       ),
     );
   }

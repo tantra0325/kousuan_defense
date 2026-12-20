@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 
+import '../l10n/strings.dart';
 import 'bullet.dart'; // 扩展包 A：BulletEffect（子弹效果枚举）
 
 /// ===================================================================
@@ -255,6 +256,28 @@ class PlantInfo {
     PlantKind.spore: '孢子蘑菇',
   };
 
+  /// v0.20.0：本地化植物名（UI 显示用）。中文 Map 保留给测试与逻辑。
+  static String nameOf(PlantKind kind) {
+    final zh = name[kind]!;
+    switch (kind) {
+      case PlantKind.pea: return L10n.I.t(zh, 'Peashooter');
+      case PlantKind.sun: return L10n.I.t(zh, 'Sunflower');
+      case PlantKind.snow: return L10n.I.t(zh, 'Snow Pea');
+      case PlantKind.cactus: return L10n.I.t(zh, 'Cactus');
+      case PlantKind.mushroom: return L10n.I.t(zh, 'Poison Mushroom');
+      case PlantKind.lightning: return L10n.I.t(zh, 'Lightning Reed');
+      case PlantKind.wallnut: return L10n.I.t(zh, 'Tall Wallnut');
+      case PlantKind.corn: return L10n.I.t(zh, 'Corn Pitcher');
+      case PlantKind.pepper: return L10n.I.t(zh, 'Jalapeno');
+      case PlantKind.grape: return L10n.I.t(zh, 'Grape Cannon');
+      case PlantKind.clover: return L10n.I.t(zh, 'Clover');
+      case PlantKind.garlic: return L10n.I.t(zh, 'Garlic');
+      case PlantKind.boomerang: return L10n.I.t(zh, 'Banana Boomerang');
+      case PlantKind.thistle: return L10n.I.t(zh, 'Guided Thistle');
+      case PlantKind.spore: return L10n.I.t(zh, 'Spore Mushroom');
+    }
+  }
+
   static int costOf(PlantKind kind) => cost[kind]!;
 
   /// 仙人掌一发子弹平均能打到几只（穿透整行；按 3 只折算战力，和别的植物同口径）
@@ -360,39 +383,39 @@ class PlantInfo {
   static String traitOf(PlantKind kind, {int level = 1}) {
     switch (kind) {
       case PlantKind.pea:
-        return '单发豌豆';
+        return L10n.I.t('单发豌豆', 'Single pea shot');
       case PlantKind.sun:
-        return '不攻击，答对每株 +${sunflowerBonus(level)} 金币';
+        return L10n.I.t('不攻击，答对每株 +${sunflowerBonus(level)} 金币', 'No attack, +${sunflowerBonus(level)} coins per plant on correct answer');
       case PlantKind.snow:
-        return '命中减速 2 秒';
+        return L10n.I.t('命中减速 2 秒', 'Slows zombies 2s on hit');
       case PlantKind.cactus:
-        return '穿透整行（每只 ${PlantInfo.getDamage(kind, level)}）';
+        return L10n.I.t('穿透整行（每只 ${PlantInfo.getDamage(kind, level)}）', 'Pierces the whole row (${PlantInfo.getDamage(kind, level)} each)');
       case PlantKind.mushroom:
-        return '中毒 0.5/秒 × 3 秒';
+        return L10n.I.t('中毒 0.5/秒 × 3 秒', 'Poison 0.5/s × 3s');
       case PlantKind.lightning:
-        return '答对电击 ${PlantInfo.electricTargets(level)} 只';
+        return L10n.I.t('答对电击 ${PlantInfo.electricTargets(level)} 只', 'Zaps ${PlantInfo.electricTargets(level)} zombies on correct answer');
       case PlantKind.wallnut:
-        return '耐久 ${chewSecondsAt(kind, level).toInt()} 秒（${(chewSecondsAt(kind, level) / 5).round()} 倍）';
+        return L10n.I.t('耐久 ${chewSecondsAt(kind, level).toInt()} 秒（${(chewSecondsAt(kind, level) / 5).round()} 倍）', 'Lasts ${chewSecondsAt(kind, level).toInt()}s (${(chewSecondsAt(kind, level) / 5).round()}×)');
       // —— 扩展包 C ——
       case PlantKind.corn:
-        return '答对定身同行最近僵尸 ${stunSeconds(level)} 秒';
+        return L10n.I.t('答对定身同行最近僵尸 ${stunSeconds(level)} 秒', 'Freezes nearest zombie in row ${stunSeconds(level)}s on correct answer');
       case PlantKind.pepper:
-        return '每答对 3 题烧整行（每只 ${_num0(blastDamage(level))}）';
+        return L10n.I.t('每答对 3 题烧整行（每只 ${_num0(blastDamage(level))}）', 'Burns whole row every 3 correct (${_num0(blastDamage(level))} each)');
       case PlantKind.grape:
-        return '答对向 ${targetRows(level)} 行发葡萄（溅射 1 格）';
+        return L10n.I.t('答对向 ${targetRows(level)} 行发葡萄（溅射 1 格）', 'Fires grapes at ${targetRows(level)} rows on correct (1-tile splash)');
       case PlantKind.clover:
         return level <= 1
-            ? '答对吹飞全部飞行僵尸'
-            : '吹飞 + 全场风压减速 ${windSlowSeconds(level)} 秒';
+            ? L10n.I.t('答对吹飞全部飞行僵尸', 'Blows away all flying zombies on correct')
+            : L10n.I.t('吹飞 + 全场风压减速 ${windSlowSeconds(level)} 秒', 'Blow away + wind-slow all for ${windSlowSeconds(level)}s');
       // —— 扩展包 E ——
       case PlantKind.garlic:
-        return '被啃 ${garlicMaxChews(level)} 次，每次让僵尸换行';
+        return L10n.I.t('被啃 ${garlicMaxChews(level)} 次，每次让僵尸换行', 'Survives ${garlicMaxChews(level)} chews, each forces a lane change');
       case PlantKind.boomerang:
-        return '答对飞出折返（每只最多吃 ${_num0(getDamage(kind, level))} ×2）';
+        return L10n.I.t('答对飞出折返（每只最多吃 ${_num0(getDamage(kind, level))} ×2）', 'Boomerangs on correct (${_num0(getDamage(kind, level))} ×2 per zombie)');
       case PlantKind.thistle:
-        return '答对发 ${thistleCount(level)} 枚追踪弹（必中血最厚）';
+        return L10n.I.t('答对发 ${thistleCount(level)} 枚追踪弹（必中血最厚）', 'Fires ${thistleCount(level)} homing shots (hits the toughest) on correct');
       case PlantKind.spore:
-        return '被啃死时 3×3 格溅射 ${_num0(sporeDamage(level))}';
+        return L10n.I.t('被啃死时 3×3 格溅射 ${_num0(sporeDamage(level))}', '3×3 spore splash ${_num0(sporeDamage(level))} on death');
     }
   }
 

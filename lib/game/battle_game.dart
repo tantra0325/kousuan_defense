@@ -22,6 +22,7 @@ import 'particle.dart';
 import 'particles.dart';
 import 'plant.dart';
 import 'zombie.dart';
+import '../l10n/strings.dart';
 
 /// 战场状态
 ///
@@ -934,7 +935,7 @@ class KousuanBattleGame extends FlameGame with HasCollisionDetection {
               ? 1
               : 0);
       bossBanner.value =
-          total > 1 ? '👑 巨人僵尸来了！（$_bossWavesSent/$total）' : '👑 巨人僵尸来了！';
+          total > 1 ? L10n.I.t('👑 巨人僵尸来了！（$_bossWavesSent/$total）', '👑 Giant Zombie incoming! ($_bossWavesSent/$total)') : L10n.I.t('👑 巨人僵尸来了！', '👑 Giant Zombie incoming!');
       _bannerLeft = 3.0;
     });
   }

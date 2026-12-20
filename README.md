@@ -6,6 +6,7 @@
 - 最低系统：Android 8.0（API 26） / iOS 13.0
 - 横屏锁定 + 沉浸式全屏，适配 16:9 ~ 20:9
 - **完全离线**：无网络权限、无广告、无内购、无任何外部请求
+- **双语界面**（v0.20.0）：首次进入选简体中文 / English，之后在家长设置「其他」里随时切换，选择本地保存
 - **素材**：角色与 UI 由 Flame 组件 / Canvas 手绘；草坪背景和子弹贴图来自本地 `assets/images/`（仅用于本地原型验证，非商业分发）；音频为本地 WAV/MP3
 
 ## 运行
@@ -24,7 +25,10 @@ flutter build apk --release       # 出安装包
 
 ```
 lib/
-├── main.dart                 入口：横屏锁定、沉浸式、字体缩放上限、启动 GamePage
+├── main.dart                 入口：横屏锁定、沉浸式、字体缩放、读语言选择、启动 GamePage
+├── l10n/                     双语界面（v0.20.0）
+│   ├── strings.dart          L10n 单例：t(中文, English) + 切换通知（默认中文）
+│   └── lang_store.dart       语言选择本地持久化（shared_preferences）
 ├── math/
 │   ├── question_generator.dart   题库：5 档难度、4 种运算、不连续出同题
 │   └── wrong_book.dart           错题本
@@ -45,6 +49,7 @@ lib/
 │   ├── top_bar.dart          爱心 / 关卡 / 金币 / 连击 / 静音 / 暂停（题干优先，全程不遮挡）
 │   ├── question_banner.dart / choice_pad.dart / shop_bar.dart   题干、四选一、商店
 │   ├── codex_page.dart / parent_settings.dart / practice_overlay.dart   图鉴、家长设置、试练
+│   ├── language_select_page.dart  首次进入的语言选择页（简体中文 / English）
 │   └── theme.dart            配色、主题、SoftPanel、BigButton
 └── audio/
     ├── audio_manager.dart / sound.dart / haptic.dart   音效、背景音乐、震动

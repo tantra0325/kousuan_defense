@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/strings.dart';
 import '../game/battle_game.dart';
 import 'theme.dart';
 
@@ -68,7 +69,7 @@ class ChoicePad extends StatelessWidget {
                             color: const Color(0xFFE0B050), width: 2),
                       ),
                       child: Text(
-                        '😄 答太快啦，先想一想再选（$lockLeft 秒）',
+                        L10n.I.t('😄 答太快啦，先想一想再选（$lockLeft 秒）', '😄 Too quick! Think first ($lockLeft s)'),
                         style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
@@ -188,7 +189,7 @@ class _MultiChoiceRowState extends State<_MultiChoiceRow> {
                 : () => widget.game.confirmMultiAnswer(_selected.toSet()),
             icon: const Icon(Icons.check_circle_outline, size: 20),
             label: Text(
-              _selected.isEmpty ? '先勾选答案' : '确认（已选 ${_selected.length} 项）',
+              _selected.isEmpty ? L10n.I.t('先勾选答案', 'Select an answer first') : L10n.I.t('确认（已选 ${_selected.length} 项）', 'Confirm (${_selected.length} selected)'),
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
             ),
           ),
@@ -217,7 +218,7 @@ class _MultiOptionButton extends StatelessWidget {
     return Semantics(
       button: true,
       checked: selected,
-      label: '选项 $label',
+      label: L10n.I.t('选项 $label', 'Option $label'),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: enabled ? onTap : null,
@@ -310,7 +311,7 @@ class _OptionButtonState extends State<_OptionButton> {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: '选项 ${widget.label}',
+      label: L10n.I.t('选项 ${widget.label}', 'Option ${widget.label}'),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapDown: widget.enabled ? (_) => _setDown(true) : null,

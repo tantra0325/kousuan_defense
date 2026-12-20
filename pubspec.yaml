@@ -1,7 +1,7 @@
 name: kousuan_defense
 description: "口算保卫战 —— 儿童口算 × 植物大战僵尸式塔防（Flame）。"
 publish_to: 'none'
-version: 0.19.0+50
+version: 0.20.0+51
 
 environment:
   sdk: ">=3.4.0 <4.0.0"

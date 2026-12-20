@@ -1,6 +1,7 @@
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart'; // 图鉴竖屏：进出页面切方向
+import 'package:flutter/services.dart';
+import '../l10n/strings.dart'; // 图鉴竖屏：进出页面切方向
 
 import '../data/level.dart';
 import '../game/plant.dart';
@@ -58,8 +59,8 @@ class _CodexPageState extends State<CodexPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F1E8),
       appBar: AppBar(
-        title: const Text('📖 图鉴',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+        title: Text(L10n.I.t('📖 图鉴', '📖 Codex'),
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
         backgroundColor: Colors.white,
         foregroundColor: const Color(0xFF3E4A3D),
       ),
@@ -70,9 +71,9 @@ class _CodexPageState extends State<CodexPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _tabButton('🌱 植物', 0),
+              _tabButton(L10n.I.t('🌱 植物', '🌱 Plants'), 0),
               const SizedBox(width: 12),
-              _tabButton('🧟 僵尸', 1),
+              _tabButton(L10n.I.t('🧟 僵尸', '🧟 Zombies'), 1),
             ],
           ),
           const SizedBox(height: 8),
@@ -130,18 +131,18 @@ class _CodexPageState extends State<CodexPage> {
     final trait = PlantInfo.traitOf(kind);
     return _card(
       preview: PlantPreview(kind: kind),
-      name: PlantInfo.name[kind]!,
+      name: PlantInfo.nameOf(kind),
       emoji: PlantInfo.emoji[kind]!,
       badges: [
         // 需求：各级花费一起标出来 —— 本体价 / 升满总价，家长算账一眼看完
-        '🪙 本体 ${PlantInfo.costOf(kind)} · 升满共 ${PlantInfo.costToMax(kind)}',
+        L10n.I.t('🪙 本体 ${PlantInfo.costOf(kind)} · 升满共 ${PlantInfo.costToMax(kind)}', '🪙 Base ${PlantInfo.costOf(kind)} · Max total ${PlantInfo.costToMax(kind)}'),
         trait,
       ],
       // 需求：植物要展示不同级别的属性
       extra: _levelTable(kind),
       textH: 182,
       locked: !unlocked,
-      lockText: '通关 ${PlantInfo.unlockAfterBeating[kind]} 关解锁',
+      lockText: L10n.I.t('通关 ${PlantInfo.unlockAfterBeating[kind]} 关解锁', 'Unlock after clearing level ${PlantInfo.unlockAfterBeating[kind]}'),
     );
   }
 
@@ -157,12 +158,12 @@ class _CodexPageState extends State<CodexPage> {
           borderRadius: BorderRadius.circular(8),
         ),
         // 两行文案（窄屏也不会被省略号截断）
-        child: const Column(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '⚠️ 不能升级',
-              style: TextStyle(
+              L10n.I.t('⚠️ 不能升级', '⚠️ Cannot upgrade'),
+              style: const TextStyle(
                 fontSize: 11.5,
                 height: 1.2,
                 fontWeight: FontWeight.w900,
@@ -170,8 +171,8 @@ class _CodexPageState extends State<CodexPage> {
               ),
             ),
             Text(
-              '升级不变强，别白花金币',
-              style: TextStyle(
+              L10n.I.t('升级不变强，别白花金币', 'Upgrading adds no power — do not waste coins'),
+              style: const TextStyle(
                 fontSize: 10.5,
                 height: 1.25,
                 fontWeight: FontWeight.w600,
@@ -274,12 +275,12 @@ class _CodexPageState extends State<CodexPage> {
     final badges = [
       z.hpText,
       z.speedText,
-      z.trait,
+      CodexZombie.traitOf(z.kind),
       if (z.appearText.isNotEmpty) z.appearText,
     ];
     return _card(
       preview: ZombiePreview(kind: z.kind),
-      name: z.name,
+      name: CodexZombie.nameOf(z.kind),
       emoji: z.emoji,
       badges: badges,
       locked: false,
@@ -340,7 +341,7 @@ class _CodexPageState extends State<CodexPage> {
                         const Text('🔒', style: TextStyle(fontSize: 34)),
                         const SizedBox(height: 4),
                         Text(
-                          lockText ?? '还没解锁',
+                          lockText ?? L10n.I.t('还没解锁', 'Not unlocked yet'),
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                               fontSize: 13, fontWeight: FontWeight.w700),
@@ -420,18 +421,18 @@ class CodexZombie {
   /// 图鉴徽标文案：普通僵尸「第 X 关起出现」；巨人走 BOSS 专属说法
   String get appearText {
     if (kind == ZombieKind.giant) {
-      return '👑 BOSS 关登场：每逢第 5 关出现（5、10、15…）';
+      return L10n.I.t('👑 BOSS 关登场：每逢第 5 关出现（5、10、15…）', '👑 BOSS level: appears every 5th level (5, 10, 15…)');
     }
     final lv = firstLevel;
-    return lv > 0 ? '📍 第 $lv 关起出现' : '';
+    return lv > 0 ? L10n.I.t('📍 第 $lv 关起出现', '📍 From level $lv') : '';
   }
 
   /// 血量文案：气球按命中次数，其余按实际血量（含家长倍率，标注 ×2 口径）
   String get hpText {
     if (kind == ZombieKind.balloon) {
-      return '❤️ 命中 ${BalloonZombie.hitsToPop} 次破球';
+      return L10n.I.t('❤️ 命中 ${BalloonZombie.hitsToPop} 次破球', '❤️ ${BalloonZombie.hitsToPop} hits to pop');
     }
-    return '❤️ 血量 ${ZombieConfig.of(kind).hp}';
+    return L10n.I.t('❤️ 血量 ${ZombieConfig.of(kind).hp}', '❤️ HP ${ZombieConfig.of(kind).hp}');
   }
 
   /// 速度文案：按实测行为写，别用「>=1.7 就叫暴走」的粗略映射
@@ -439,13 +440,13 @@ class CodexZombie {
   String get speedText {
     switch (kind) {
       case ZombieKind.newspaper:
-        return '👟 速度 1 → 暴走 1.8';
+        return L10n.I.t('👟 速度 1 → 暴走 1.8', '👟 Speed 1 → rage 1.8');
       case ZombieKind.balloon:
-        return '👟 速度 1.2（飞行）';
+        return L10n.I.t('👟 速度 1.2（飞行）', '👟 Speed 1.2 (flying)');
       case ZombieKind.poleVault:
-        return '👟 速度 1.8（跑到植物前起跳）';
+        return L10n.I.t('👟 速度 1.8（跑到植物前起跳）', '👟 Speed 1.8 (jumps before plants)');
       default:
-        return '👟 速度 ${ZombieConfig.of(kind).speed}';
+        return L10n.I.t('👟 速度 ${ZombieConfig.of(kind).speed}', '👟 Speed ${ZombieConfig.of(kind).speed}');
     }
   }
 
@@ -469,6 +470,50 @@ class CodexZombie {
     CodexZombie(ZombieKind.ghost, '👻', '幽灵僵尸', '每 3 秒幽灵态 2 秒：免疫普通伤害'),
     CodexZombie(ZombieKind.bungee, '🎪', '蹦极僵尸', '空降偷走一株植物，只有闪电和追踪弹能打中'),
   ];
+
+  /// v0.20.0：本地化僵尸名。常量数据保留中文供测试断言。
+  static String nameOf(ZombieKind kind) {
+    switch (kind) {
+      case ZombieKind.normal: return L10n.I.t('普通僵尸', 'Zombie');
+      case ZombieKind.cone: return L10n.I.t('路障僵尸', 'Conehead');
+      case ZombieKind.poleVault: return L10n.I.t('撑杆僵尸', 'Pole Vault');
+      case ZombieKind.bucket: return L10n.I.t('铁桶僵尸', 'Buckethead');
+      case ZombieKind.newspaper: return L10n.I.t('报纸僵尸', 'Newspaper');
+      case ZombieKind.balloon: return L10n.I.t('气球僵尸', 'Balloon');
+      case ZombieKind.wizard: return L10n.I.t('巫师僵尸', 'Wizard');
+      case ZombieKind.giant: return L10n.I.t('巨人僵尸', 'Giant Zombie');
+      case ZombieKind.runner: return L10n.I.t('疾跑僵尸', 'Runner');
+      case ZombieKind.shield: return L10n.I.t('盾牌僵尸', 'Shield');
+      case ZombieKind.frost: return L10n.I.t('冰霜僵尸', 'Frost');
+      case ZombieKind.spider: return L10n.I.t('蜘蛛僵尸', 'Spider');
+      case ZombieKind.catapult: return L10n.I.t('投石车僵尸', 'Catapult');
+      case ZombieKind.digger: return L10n.I.t('挖掘僵尸', 'Digger');
+      case ZombieKind.ghost: return L10n.I.t('幽灵僵尸', 'Ghost');
+      case ZombieKind.bungee: return L10n.I.t('蹦极僵尸', 'Bungee');
+    }
+  }
+
+  /// v0.20.0：本地化僵尸特性描述。
+  static String traitOf(ZombieKind kind) {
+    switch (kind) {
+      case ZombieKind.normal: return L10n.I.t('慢慢走，最基础的对手', 'Slow walker, the basic foe');
+      case ZombieKind.cone: return L10n.I.t('头顶路障，血更厚', 'Cone on head, tougher');
+      case ZombieKind.poleVault: return L10n.I.t('遇到第一株植物直接跳过', 'Jumps over the first plant');
+      case ZombieKind.bucket: return L10n.I.t('桶会先裂开，半血时脱落', 'Bucket cracks, falls at half HP');
+      case ZombieKind.newspaper: return L10n.I.t('报纸被打掉会暴走加速', 'Rages when newspaper is knocked off');
+      case ZombieKind.balloon: return L10n.I.t('飞着飘过来，不啃植物', 'Floats in, does not chew plants');
+      case ZombieKind.wizard: return L10n.I.t('每 8 秒给同伴套护盾', 'Shields allies every 8s');
+      case ZombieKind.giant: return L10n.I.t('BOSS：又大又慢，血最厚', 'BOSS: huge, slow, most HP');
+      case ZombieKind.runner: return L10n.I.t('不啃植物，一路冲向防线', 'Ignores plants, charges the defense');
+      case ZombieKind.shield: return L10n.I.t('盾牌吸收一半伤害，4 点后破碎', 'Shield absorbs half damage, breaks after 4');
+      case ZombieKind.frost: return L10n.I.t('死亡时冻住同行最近的植物 3 秒', 'Freezes nearest plant in row 3s on death');
+      case ZombieKind.spider: return L10n.I.t('爬过高坚果，专啃攻击植物', 'Climbs over wallnut, chews attack plants');
+      case ZombieKind.catapult: return L10n.I.t('停在右侧，每 6 秒砸同行最左的植物', 'Stays right, slams leftmost plant every 6s');
+      case ZombieKind.digger: return L10n.I.t('从第 4 列地下钻出，越过前 3 列防线', 'Tunnels out at column 4, past the first 3');
+      case ZombieKind.ghost: return L10n.I.t('每 3 秒幽灵态 2 秒：免疫普通伤害', 'Ghost form 2s every 3s: immune to normal damage');
+      case ZombieKind.bungee: return L10n.I.t('空降偷走一株植物，只有闪电和追踪弹能打中', 'Drops in to steal a plant; only lightning and homing shots hit');
+    }
+  }
 }
 
 // ===================================================================
@@ -491,38 +536,38 @@ String _statOf(PlantKind kind, int lv) {
   switch (kind) {
     case PlantKind.pea:
     case PlantKind.snow:
-      return '伤害 $d';
+      return L10n.I.t('伤害 $d', 'Damage $d');
     case PlantKind.cactus:
-      return '每只 $d';
+      return L10n.I.t('每只 $d', '$d each');
     case PlantKind.mushroom:
-      return '直伤 $d';
+      return L10n.I.t('直伤 $d', 'Direct $d');
     case PlantKind.lightning:
       // 闪电芦苇：等级同时加「电击只数」和「每只伤害」，两条都要写
-      return '电击 ${PlantInfo.electricTargets(lv)} 只 × $d';
+      return L10n.I.t('电击 ${PlantInfo.electricTargets(lv)} 只 × $d', 'Zaps ${PlantInfo.electricTargets(lv)} × $d');
     case PlantKind.sun:
-      return '金币 +${PlantInfo.sunflowerBonus(lv)}';
+      return L10n.I.t('金币 +${PlantInfo.sunflowerBonus(lv)}', 'Coins +${PlantInfo.sunflowerBonus(lv)}');
     case PlantKind.wallnut:
-      return '耐久 ${PlantInfo.chewSecondsAt(kind, lv).toInt()} 秒';
+      return L10n.I.t('耐久 ${PlantInfo.chewSecondsAt(kind, lv).toInt()} 秒', 'Lasts ${PlantInfo.chewSecondsAt(kind, lv).toInt()}s');
     // —— 扩展包 C：新植物的等级属性（只放随等级变的数）——
     case PlantKind.corn:
-      return '定身 ${PlantInfo.stunSeconds(lv)} 秒';
+      return L10n.I.t('定身 ${PlantInfo.stunSeconds(lv)} 秒', 'Freeze ${PlantInfo.stunSeconds(lv)}s');
     case PlantKind.pepper:
-      return '烧行 ${PlantInfo.blastDamage(lv).toStringAsFixed(0)}';
+      return L10n.I.t('烧行 ${PlantInfo.blastDamage(lv).toStringAsFixed(0)}', 'Burn row ${PlantInfo.blastDamage(lv).toStringAsFixed(0)}');
     case PlantKind.grape:
-      return '${PlantInfo.targetRows(lv)} 行溅射';
+      return L10n.I.t('${PlantInfo.targetRows(lv)} 行溅射', '${PlantInfo.targetRows(lv)} rows splash');
     case PlantKind.clover:
       return PlantInfo.windSlowSeconds(lv) > 0
-          ? '吹飞 + 风压 ${PlantInfo.windSlowSeconds(lv)} 秒'
-          : '吹飞飞行僵尸';
+          ? L10n.I.t('吹飞 + 风压 ${PlantInfo.windSlowSeconds(lv)} 秒', 'Blow + wind ${PlantInfo.windSlowSeconds(lv)}s')
+          : L10n.I.t('吹飞飞行僵尸', 'Blow away flyers');
     // —— 扩展包 E：新植物的等级属性 ——
     case PlantKind.garlic:
-      return '耐啃 ${PlantInfo.garlicMaxChews(lv)} 次';
+      return L10n.I.t('耐啃 ${PlantInfo.garlicMaxChews(lv)} 次', 'Survives ${PlantInfo.garlicMaxChews(lv)} chews');
     case PlantKind.boomerang:
-      return '单次 $d（每只吃 2 次）';
+      return L10n.I.t('单次 $d（每只吃 2 次）', 'Single $d (2 hits per zombie)');
     case PlantKind.thistle:
-      return '${PlantInfo.thistleCount(lv)} 枚必中';
+      return L10n.I.t('${PlantInfo.thistleCount(lv)} 枚必中', '${PlantInfo.thistleCount(lv)} guaranteed hits');
     case PlantKind.spore:
-      return '溅射 ${PlantInfo.sporeDamage(lv).toStringAsFixed(0)}';
+      return L10n.I.t('溅射 ${PlantInfo.sporeDamage(lv).toStringAsFixed(0)}', 'Splash ${PlantInfo.sporeDamage(lv).toStringAsFixed(0)}');
   }
 }
 

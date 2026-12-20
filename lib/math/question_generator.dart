@@ -1,5 +1,6 @@
 import 'dart:convert' show jsonDecode;
 import 'dart:math' as math;
+import '../l10n/strings.dart';
 
 /// ===================================================================
 /// 题库模块：一道口算题
@@ -17,6 +18,13 @@ enum Subject {
 
   const Subject(this.label);
   final String label;
+
+  /// v0.20.0：本地化学科名（UI 显示用）。中文 label 保留给逻辑与存档。
+  String get localizedLabel => switch (this) {
+        Subject.math => L10n.I.t(label, 'Arithmetic'),
+        Subject.english => L10n.I.t(label, 'English'),
+        Subject.chinese => L10n.I.t(label, 'Chinese'),
+      };
 }
 
 class Question {

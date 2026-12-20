@@ -8,6 +8,7 @@ import 'coin_fx.dart'; // v0.18.3：向日葵收金币特效
 import 'lawn_background.dart' show FloatingText, LightningBolt;
 import 'particle.dart';
 import 'particles.dart';
+import '../l10n/strings.dart';
 
 /// ===================================================================
 /// 阶段 4A：统一反馈入口（需求指定文件 lib/game/feedback.dart）
@@ -50,7 +51,7 @@ class Feedback {
     _pool?.spawn(Effects.correctStars(at));
     _addFx(FloatingText(
       position: at.clone()..add(Vector2(70, 0)),
-      text: '+$coinGain 金币',
+      text: '+$coinGain${L10n.I.t(' 金币', ' Coins')}',
       color: const Color(0xFFFFC93C),
       fontSize: 28,
     ));
@@ -180,7 +181,7 @@ class Feedback {
     if (at != null) {
       _addFx(FloatingText(
         position: at,
-        text: '太棒了！',
+        text: L10n.I.t('太棒了！', 'Awesome!'),
         color: const Color(0xFFFF7043),
         fontSize: 46,
         duration: 1.4,

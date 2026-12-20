@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../l10n/strings.dart';
 import '../game/plant.dart';
 import 'theme.dart';
 
@@ -78,12 +79,12 @@ class PlantShopBar extends StatelessWidget {
                     const SizedBox(width: 10),
                     // 操作提示：孩子第一次不知道怎么用
                     // 阶段 5：外层已可横向滚动，提示改为固定单行（去 Flexible 撑挤）
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 14),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                       child: Text(
-                        '① 点植物   ② 点草地种下',
+                        L10n.I.t('① 点植物   ② 点草地种下', '① Pick a plant   ② Tap the lawn to plant'),
                         maxLines: 1,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: Color(0xFF6B7A63),
@@ -172,7 +173,7 @@ class _ShopCard extends StatelessWidget {
             ..clearSnackBars()
             ..showSnackBar(SnackBar(
               content: Text(
-                unlockAt == 0 ? '还没解锁哦' : '通过第 $unlockAt 关就能解锁啦，加油！💪',
+                unlockAt == 0 ? L10n.I.t('还没解锁哦', 'Not unlocked yet') : L10n.I.t('通过第 $unlockAt 关就能解锁啦，加油！💪', 'Pass level $unlockAt to unlock it. Go! 💪'),
                 style: const TextStyle(fontSize: 18),
               ),
               behavior: SnackBarBehavior.floating,
@@ -186,7 +187,7 @@ class _ShopCard extends StatelessWidget {
             ..clearSnackBars()
             ..showSnackBar(SnackBar(
               content: Text(
-                '还差 ${cost - coins} 枚金币，再答对几题就有啦～',
+                L10n.I.t('还差 ${cost - coins} 枚金币，再答对几题就有啦～', '${cost - coins} more coins — answer a few correct!'),
                 style: const TextStyle(fontSize: 18),
               ),
               behavior: SnackBarBehavior.floating,
@@ -262,7 +263,7 @@ class _ShopCard extends StatelessWidget {
                             style: TextStyle(fontSize: 14, height: 1.0)),
                         const SizedBox(height: 1),
                         Text(
-                          '通关$unlockAt',
+                          L10n.I.t('通关$unlockAt', 'Clear $unlockAt'),
                           style: const TextStyle(
                             fontSize: 10,
                             height: 1.0,
